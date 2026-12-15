@@ -11,16 +11,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip source code
+      - name: Fix builder config
         shell: pwsh
         run: |
-          Expand-Archive -Path "Brahmani_Milk_Dairy_Windows_Source.zip" -DestinationPath "./app" -Force
-
-      - name: Fix missing exportProjectZip and builder config
-        shell: pwsh
-        run: |
-          Set-Content -Path "./app/src/utils/exportProjectZip.ts" -Value "export async function downloadAndroidSourceZip() {}; export async function downloadWindowsSourceZip() {};"
-          (Get-Content "./app/electron-builder.json" -Raw).Replace('-${target}', '').Replace('${target}', '') | Set-Content "./app/electron-builder.json"
+          (Get-Content "./electron-builder.json" -Raw).Replace('-${target}', '').Replace('${target}', '') | Set-Content "./electron-builder.json"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -28,15 +22,12 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        working-directory: ./app
         run: npm install --legacy-peer-deps
 
       - name: Build web app
-        working-directory: ./app
         run: npm run build
 
       - name: Build Windows EXE
-        working-directory: ./app
         run: npx electron-builder --win --x64 --publish never
 
       - name: Upload Windows EXE
@@ -44,7 +35,7 @@ jobs:
         with:
           name: Brahmani-Milk-Dairy-Windows-EXE
           path: |
-            app/dist/*.exe
-            app/release/*.exe
-            app/out/*.exe
+            dist/*.exe
+            release/*.exe
+            out/*.exe
           if-no-files-found: error
