@@ -114,6 +114,59 @@ export default function App() {
     })();
   }, [loadAllData]);
 
+  useEffect(() => {
+    const handleEnterNavigation = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) {
+        return;
+      }
+
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      const tag = target.tagName;
+      if (tag !== 'INPUT' && tag !== 'SELECT') return;
+
+      if (
+        target instanceof HTMLInputElement &&
+        ['button', 'submit', 'reset'].includes(target.type)
+      ) {
+        return;
+      }
+
+      const scope: ParentNode =
+        target.closest('[role="dialog"]') ||
+        target.closest('form') ||
+        document.querySelector('main') ||
+        document;
+
+      const focusable = Array.from(
+        scope.querySelectorAll<HTMLElement>(
+          'input:not([disabled]):not([type="hidden"]), select:not([disabled]), button:not([disabled])'
+        )
+      ).filter((el) => el.offsetParent !== null && el.tabIndex !== -1);
+
+      const currentIndex = focusable.indexOf(target);
+      if (currentIndex === -1) return;
+
+      e.preventDefault();
+      const nextIndex = e.shiftKey ? currentIndex - 1 : currentIndex + 1;
+      const nextEl = focusable[nextIndex];
+
+      if (nextEl) {
+        nextEl.focus();
+        if (
+          nextEl instanceof HTMLInputElement &&
+          !['checkbox', 'radio', 'date', 'time', 'file'].includes(nextEl.type)
+        ) {
+          nextEl.select();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleEnterNavigation);
+    return () => window.removeEventListener('keydown', handleEnterNavigation);
+  }, []);
+
   const handleExit = () => {
     if (window.electronAPI?.quitApp) {
       window.electronAPI.quitApp();
