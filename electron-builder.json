@@ -1,0 +1,43 @@
+{
+  "appId": "com.brahmanidairy.gundau",
+  "productName": "Brahmani Milk Dairy Gundau",
+  "copyright": "Copyright © 2026 Brahmani Milk Dairy, Gundau",
+  "directories": {
+    "output": "release",
+    "buildResources": "build"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "build/**/*"
+  ],
+  "extraMetadata": {
+    "main": "electron/main.cjs"
+  },
+  "win": {
+    "icon": "build/icon.ico",
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "artifactName": "${productName}-${version}-${arch}-${target}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Brahmani Milk Dairy, Gundau",
+    "deleteAppDataOnUninstall": false
+  },
+  "portable": {
+    "artifactName": "Brahmani_Milk_Dairy_Gundau_Portable.exe"
+  }
+}
