@@ -374,7 +374,6 @@ export const MilkTransactionWorkspace: React.FC<MilkTransactionWorkspaceProps> =
     resetForm(updatedEntries);
   };
   
-  };
 
   const handleSaveSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
