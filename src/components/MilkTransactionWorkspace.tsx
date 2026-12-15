@@ -351,11 +351,29 @@ export const MilkTransactionWorkspace: React.FC<MilkTransactionWorkspaceProps> =
       ? entries.map((e) => (e.id === editingId ? record : e))
       : [record, ...entries];
 
+    let smsNote = '';
+    const smsCfg = getSmsConfig();
+    if (smsCfg.enabled && !editingId) {
+      const matchedCustomer = customers.find(
+        (c) => c.customerCode.toLowerCase() === record.customerCode.toLowerCase()
+      );
+      const mobile = matchedCustomer?.mobileNumber?.trim();
+      if (mobile) {
+        const msg = `${settings.dairyName}\nDate: ${formatDisplayDate(record.date)} (${record.session})\nName: ${record.customerName}\nMilk: ${record.milkType}\nQty: ${formatNumber(record.litre)} L | Fat: ${formatNumber(record.fat, 1)}%\nRate: Rs.${formatNumber(record.rate)} | Total: Rs.${formatNumber(record.netAmount)}`;
+        const smsRes = await sendMilkEntrySms(mobile, msg);
+        smsNote = smsRes.ok ? ' | SMS भेजा गया ✓' : ` | SMS त्रुटि: ${smsRes.error}`;
+      } else {
+        smsNote = ' | (Mobile No. नहीं मिला)';
+      }
+    }
+
     setStatusMsg({
       type: 'success',
-      text: `Slip #${record.slipNo} (${record.customerName} · ${record.milkType} · ${formatNumber(record.litre)} L · Net ${formatCurrency(record.netAmount)}) सेव हो गई।`,
+      text: `Slip #${record.slipNo} (${record.customerName} · ${record.milkType} · ${formatNumber(record.litre)} L · Net ${formatCurrency(record.netAmount)}) सेव हो गई।${smsNote}`,
     });
     resetForm(updatedEntries);
+  };
+  
   };
 
   const handleSaveSubmit = async (e: React.FormEvent) => {
